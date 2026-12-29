@@ -527,12 +527,12 @@
       </div>
 
       <div class="otp-row" id="otpRow">
-        <input type="text" class="otp-box" maxlength="1" oninput="validateOTP(this,0)">
-        <input type="text" class="otp-box" maxlength="1" oninput="validateOTP(this,1)">
-        <input type="text" class="otp-box" maxlength="1" oninput="validateOTP(this,2)">
-        <input type="text" class="otp-box" maxlength="1" oninput="validateOTP(this,3)">
-        <input type="text" class="otp-box" maxlength="1" oninput="validateOTP(this,4)">
-        <input type="text" class="otp-box" maxlength="1" oninput="validateOTP(this,5)">
+        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" oninput="validateOTP(this,0)">
+        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" oninput="validateOTP(this,1)">
+        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" oninput="validateOTP(this,2)">
+        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" oninput="validateOTP(this,3)">
+        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" oninput="validateOTP(this,4)">
+        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" oninput="validateOTP(this,5)">
       </div>
 
       <button class="btn-verify" id="btnVerify" onclick="submitOTP()">Verify and Login</button>
@@ -700,9 +700,9 @@
     }
   }
 
-  /* ---- OTP ---- */
+  /* ---- OTP (digits only) ---- */
   function validateOTP(input, index) {
-    input.value = input.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    input.value = input.value.replace(/[^0-9]/g, '');
     const inputs = document.querySelectorAll('#otpRow .otp-box');
     if (input.value.length === 1 && index < inputs.length - 1) {
       inputs[index + 1].focus();
@@ -723,7 +723,7 @@
     const inputs = document.querySelectorAll('#otpRow .otp-box');
     let otp = '';
     inputs.forEach(i => otp += i.value);
-    if (otp.length !== 6) return alert('Please enter the 6 characters.');
+    if (otp.length !== 6) return alert('Please enter the 6-digit OTP.');
 
     toggleLoading(true);
     try {
@@ -739,6 +739,21 @@
       alert('Connection error. Please try again.');
     }
   }
+
+  /* ---- OTP paste handler ---- */
+  document.querySelectorAll('#otpRow .otp-box').forEach((box) => {
+    box.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text') || '').replace(/[^0-9]/g, '').slice(0, 6);
+      const inputs = document.querySelectorAll('#otpRow .otp-box');
+      digits.split('').forEach((d, i) => {
+        if (inputs[i]) inputs[i].value = d;
+      });
+      const next = Math.min(digits.length, inputs.length - 1);
+      inputs[next].focus();
+      checkOTPButton();
+    });
+  });
 
   /* ---- Polling ---- */
   function startPolling(stage) {
